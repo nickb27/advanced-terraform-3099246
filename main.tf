@@ -1,26 +1,26 @@
 ### PROVIDER
 provider "google" {
-  project = "advancedterraform" #replace this with your project-id
+  project = "advanced-terraform-497715" #replace this with your project-id
   region  = "us-central1"
   zone    = "us-central1-a"
 }
 
 ### NETWORK
 data "google_compute_network" "default" {
-  name                    = "default"
+  name = "default"
 }
 
 ## SUBNET
-resource "google_compute_subnetwork" "subnet-1" {
-  name                     = "subnet1"
-  ip_cidr_range            = "10.127.0.0/20"
+resource "google_compute_subnetwork" "subnet-at-1" {
+  name                     = "subnet-at-1"
+  ip_cidr_range            = "10.126.0.0/20"
   network                  = data.google_compute_network.default.self_link
   region                   = "us-central1"
   private_ip_google_access = true
 }
 
-resource "google_compute_firewall" "default" {
-  name    = "test-firewall"
+resource "google_compute_firewall" "default-at" {
+  name    = "test-firewall-at"
   network = data.google_compute_network.default.self_link
 
   allow {
@@ -40,8 +40,8 @@ resource "google_compute_firewall" "default" {
 resource "google_compute_instance" "nginx_instance" {
   name         = "nginx-proxy"
   machine_type = "f1-micro"
-  tags = ["web"]
-  
+  tags         = ["web"]
+
   boot_disk {
     initialize_params {
       image = "debian-cloud/debian-11"
@@ -49,10 +49,10 @@ resource "google_compute_instance" "nginx_instance" {
   }
 
   network_interface {
-    network = data.google_compute_network.default.self_link
-    subnetwork = google_compute_subnetwork.subnet-1.self_link
+    network    = data.google_compute_network.default.self_link
+    subnetwork = google_compute_subnetwork.subnet-at-1.self_link
     access_config {
-      
+
     }
   }
 }
@@ -61,7 +61,7 @@ resource "google_compute_instance" "nginx_instance" {
 resource "google_compute_instance" "web1" {
   name         = "web1"
   machine_type = "f1-micro"
-  
+
   boot_disk {
     initialize_params {
       image = "debian-cloud/debian-11"
@@ -70,15 +70,15 @@ resource "google_compute_instance" "web1" {
 
   network_interface {
     # A default network is created for all GCP projects
-    network = data.google_compute_network.default.self_link
-    subnetwork = google_compute_subnetwork.subnet-1.self_link
+    network    = data.google_compute_network.default.self_link
+    subnetwork = google_compute_subnetwork.subnet-at-1.self_link
   }
 }
 ## WEB2
 resource "google_compute_instance" "web2" {
   name         = "web2"
   machine_type = "f1-micro"
-  
+
   boot_disk {
     initialize_params {
       image = "debian-cloud/debian-11"
@@ -86,15 +86,15 @@ resource "google_compute_instance" "web2" {
   }
 
   network_interface {
-    network = data.google_compute_network.default.self_link
-    subnetwork = google_compute_subnetwork.subnet-1.self_link
+    network    = data.google_compute_network.default.self_link
+    subnetwork = google_compute_subnetwork.subnet-at-1.self_link
   }
 }
 ## WEB3
 resource "google_compute_instance" "web3" {
   name         = "web3"
   machine_type = "f1-micro"
-  
+
   boot_disk {
     initialize_params {
       image = "debian-cloud/debian-11"
@@ -102,16 +102,16 @@ resource "google_compute_instance" "web3" {
   }
 
   network_interface {
-    network = data.google_compute_network.default.self_link
-    subnetwork = google_compute_subnetwork.subnet-1.self_link
-  }  
+    network    = data.google_compute_network.default.self_link
+    subnetwork = google_compute_subnetwork.subnet-at-1.self_link
+  }
 }
 
 ## DB
 resource "google_compute_instance" "mysqldb" {
   name         = "mysqldb"
   machine_type = "f1-micro"
-  
+
   boot_disk {
     initialize_params {
       image = "debian-cloud/debian-11"
@@ -119,7 +119,7 @@ resource "google_compute_instance" "mysqldb" {
   }
 
   network_interface {
-    network = data.google_compute_network.default.self_link
-    subnetwork = google_compute_subnetwork.subnet-1.self_link
-  }  
+    network    = data.google_compute_network.default.self_link
+    subnetwork = google_compute_subnetwork.subnet-at-1.self_link
+  }
 }
