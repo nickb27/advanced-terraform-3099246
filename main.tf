@@ -1,46 +1,16 @@
 ### PROVIDER
 provider "google" {
-  project = "advanced-terraform-497715" #replace this with your project-id
-  region  = "us-central1"
-  zone    = "us-central1-a"
-}
-
-### NETWORK
-data "google_compute_network" "default" {
-  name = "default"
-}
-
-## SUBNET
-resource "google_compute_subnetwork" "subnet-at-1" {
-  name                     = "subnet-at-1"
-  ip_cidr_range            = "10.126.0.0/20"
-  network                  = data.google_compute_network.default.self_link
-  region                   = "us-central1"
-  private_ip_google_access = true
-}
-
-resource "google_compute_firewall" "default-at" {
-  name    = "test-firewall-at"
-  network = data.google_compute_network.default.self_link
-
-  allow {
-    protocol = "icmp"
-  }
-
-  allow {
-    protocol = "tcp"
-    ports    = ["80", "8080", "1000-2000", "22"]
-  }
-
-  source_tags = ["web"]
+  project = var.project_id
+  region  = var.region
+  zone    = var.zone
 }
 
 ### COMPUTE
 ## NGINX PROXY
 resource "google_compute_instance" "nginx_instance" {
   name         = "nginx-proxy"
-  machine_type = "f1-micro"
-  tags         = ["web"]
+  machine_type = var.environment_machine_type[var.target_environment]
+  tags         = var.compute-source-tags
 
   boot_disk {
     initialize_params {
@@ -57,43 +27,24 @@ resource "google_compute_instance" "nginx_instance" {
   }
 }
 
-## WEB1
-resource "google_compute_instance" "web1" {
-  name         = "web1"
-  machine_type = "f1-micro"
-
-  boot_disk {
-    initialize_params {
-      image = "debian-cloud/debian-11"
-    }
-  }
-
-  network_interface {
-    # A default network is created for all GCP projects
-    network    = data.google_compute_network.default.self_link
+module "webservers" {
+  source = "./modules/webservers"
+  project_id = var.project_id
+  server_settings = var.environment_instance_settings
+  region = var.region
+  zone = var.zone
+  network_interface = {
+    network = data.google_compute_network.default.self_link
     subnetwork = google_compute_subnetwork.subnet-at-1.self_link
   }
 }
-## WEB2
-resource "google_compute_instance" "web2" {
-  name         = "web2"
-  machine_type = "f1-micro"
 
-  boot_disk {
-    initialize_params {
-      image = "debian-cloud/debian-11"
-    }
-  }
-
-  network_interface {
-    network    = data.google_compute_network.default.self_link
-    subnetwork = google_compute_subnetwork.subnet-at-1.self_link
-  }
-}
-## WEB3
-resource "google_compute_instance" "web3" {
-  name         = "web3"
-  machine_type = "f1-micro"
+## WEBSERVERS-MAP
+resource "google_compute_instance" "web-map-instances" {
+  for_each     = var.environment_instance_settings
+  name         = "${lower(each.key)}-web"
+  machine_type = each.value.machine_type
+  tags         = each.value.tags
 
   boot_disk {
     initialize_params {
